@@ -1,0 +1,165 @@
+{{define "head"}}<!doctype html>
+<html lang="en" data-theme="{{.Theme}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="{{if eq .Theme "system"}}light dark{{else}}{{.Theme}}{{end}}">
+<link rel="icon" href="/static/icon.svg">
+<link rel="stylesheet" href="/static/bevel-0.7.0.css">
+<link rel="stylesheet" href="/static/app.css">
+{{end}}
+
+{{define "problem"}}{{template "head" .}}<title>Errand</title>
+</head>
+<body>
+<header class="navbar">
+  <div class="navbar-inner"><div class="container"><a class="brand" href="/">Errand</a></div></div>
+</header>
+<main class="container problem">
+  <h1 id="problem">{{.Text}}</h1>
+  <p><a href="/">Go to all tasks</a></p>
+</main>
+</body>
+</html>
+{{end}}
+
+{{define "page"}}{{template "head" .}}<title>{{.Name}} · Errand</title>
+<script src="/static/app.js" defer></script>
+</head>
+<body data-zone="{{.Zone}}" data-today="{{.Today}}">
+<a class="skip-link" href="#tasks">Skip to tasks</a>
+<header class="navbar">
+  <div class="navbar-inner"><div class="container">
+    <a class="brand" href="/">Errand</a>
+    <form id="theme" class="nav" method="post" action="{{.ThemeURL}}">
+      <button name="theme" value="light" aria-label="Switch to light mode" title="Switch to light mode"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="2.75"/><path d="M8 1.5V3m0 10v1.5M1.5 8H3m10 0h1.5M3.4 3.4l1.06 1.06m7.08 7.08 1.06 1.06m0-9.2-1.06 1.06M4.46 11.54 3.4 12.6"/></svg></button>
+      <button name="theme" value="dark" aria-label="Switch to dark mode" title="Switch to dark mode"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 9.6A6 6 0 0 1 6.4 2.5a6 6 0 1 0 7.1 7.1z"/></svg></button>
+    </form>
+  </div></div>
+</header>
+<div class="container layout">
+
+<nav id="lists" aria-label="Lists">
+  <ul>
+    <li><a id="list-all" href="/"{{if not .List}} aria-current="page"{{end}}><i class="dot"></i><span>All tasks</span> <b>{{.AllOpen}}<span class="visually-hidden"> open</span></b></a></li>
+    {{- range .Lists}}
+    <li><a id="list-{{.ID}}" href="{{$.ListURL .ID}}"{{if eq .ID $.View.List}} aria-current="page"{{end}}><i class="dot dot-{{.Dot}}"></i><span>{{.Name}}</span> <b>{{.Open}}<span class="visually-hidden"> open</span></b></a></li>
+    {{- end}}
+  </ul>
+  <details>
+    <summary id="new-list" class="btn btn-small">New list</summary>
+    <form method="post" action="{{.Post "/lists"}}" autocomplete="off">
+      <input type="text" name="name" aria-label="Name of the new list" placeholder="Name" maxlength="100" required>
+      <button class="btn btn-primary">Add list</button>
+    </form>
+  </details>
+</nav>
+
+<main id="tasks" tabindex="-1">
+  <div id="head">
+    <div class="title">
+      <h1 id="heading" tabindex="-1">{{.Name}}</h1>
+      {{- with .List}}
+      <details>
+        <summary id="edit-list" class="btn btn-small">Edit list</summary>
+        <div class="panel">
+          <form method="post" action="{{$.Post "/lists/%d" .ID}}" autocomplete="off">
+            <input type="text" name="name" value="{{.Name}}" aria-label="Name of this list" maxlength="100" required>
+            <button class="btn btn-primary">Rename</button>
+          </form>
+          {{- if $.CanDelete}}
+          <form method="post" action="{{$.Post "/lists/%d/delete" .ID}}"><button class="btn">Delete list</button></form>
+          {{- else if gt (len $.Lists) 1}}
+          <p class="muted">A list can be deleted once it has no tasks, open or done.</p>
+          {{- else}}
+          <p class="muted">The last list can’t be deleted.</p>
+          {{- end}}
+        </div>
+      </details>
+      {{- end}}
+    </div>
+    <div class="sofar">
+      <progress value="{{.Done}}" max="{{.Total}}" aria-label="Tasks done"></progress>
+      <span>{{.Open}} open · {{.Done}} done</span>
+    </div>
+  </div>
+
+  <form id="add" method="post" action="{{.Post "/tasks"}}" data-list="{{.View.List}}" autocomplete="off">
+    <input id="new-title" type="text" name="title" aria-label="Add a task to {{.AddTo.Name}}" placeholder="Add a task to {{.AddTo.Name}}" maxlength="500" enterkeyhint="done" required>
+    <input type="date" name="due" aria-label="Due date" max="9999-12-31">
+    <button class="btn btn-primary">Add</button>
+  </form>
+
+  <div id="view">
+    <div class="tools">
+      <div class="switch" role="group" aria-label="Show">
+        <a id="show-open" href="{{.ShowURL "open"}}"{{if eq .View.Show "open"}} aria-current="true"{{end}}>Open</a>
+        <a id="show-done" href="{{.ShowURL "done"}}"{{if eq .View.Show "done"}} aria-current="true"{{end}}>Done</a>
+        <a id="show-all" href="{{.ShowURL "all"}}"{{if eq .View.Show "all"}} aria-current="true"{{end}}>All</a>
+      </div>
+      {{- if and .Done (ne .View.Show "open")}}
+      <form method="post" action="{{.Post "/tasks/clear"}}"><button id="clear" class="btn btn-small">Clear done</button></form>
+      {{- end}}
+    </div>
+
+    {{- if .Tasks}}
+    <ul class="tasks">
+      {{- range .Tasks}}
+      <li class="task{{if .DoneAt}} done{{end}}" data-id="{{.ID}}">
+        {{- if .Editing}}
+        <form class="edit" method="post" action="{{$.Post "/tasks/%d" .ID}}" autocomplete="off">
+          <input id="edit-title" type="text" name="title" value="{{.Title}}" aria-label="Title" maxlength="500" required autofocus>
+          <select name="list_id" aria-label="List">
+            {{- $in := .ListID}}{{range $.Lists}}
+            <option value="{{.ID}}"{{if eq .ID $in}} selected{{end}}>{{.Name}}</option>
+            {{- end}}
+          </select>
+          <input type="date" name="due" value="{{.Due}}" aria-label="Due date" max="9999-12-31">
+          <button class="btn btn-primary">Save</button>
+          <a class="btn" data-cancel href="{{$.Post "/"}}">Cancel</a>
+        </form>
+        {{- else}}
+        <form method="post" action="{{$.Post "/tasks/%d/done" .ID}}">
+          <input type="hidden" name="done" value="{{if .DoneAt}}0{{else}}1{{end}}">
+          <button id="done-{{.ID}}" class="check" role="checkbox" aria-checked="{{if .DoneAt}}true{{else}}false{{end}}" aria-label="{{.Title}}"><i></i></button>
+        </form>
+        <div class="what">
+          <span class="name">{{.Title}}</span>
+          {{- if not $.List}} <span class="in"><i class="dot dot-{{.List.Dot}}"></i>{{.List.Name}}</span>{{end}}
+          {{- if .Label}} <span class="when {{.Class}}">{{.Label}}</span>{{end}}
+        </div>
+        <a id="edit-{{.ID}}" class="btn icon" href="{{$.EditURL .ID}}" aria-label="Edit {{.Title}}" title="Edit"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 13 .7-3L11 2.7 13.3 5 6 12.3z"/></svg></a>
+        <form method="post" action="{{$.Post "/tasks/%d/delete" .ID}}">
+          <button id="delete-{{.ID}}" class="btn icon" aria-label="Delete {{.Title}}" title="Delete"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8m0-8-8 8"/></svg></button>
+        </form>
+        {{- end}}
+      </li>
+      {{- end}}
+    </ul>
+    {{- else}}
+    <p class="well well-empty">
+      {{- if eq .View.Show "done"}}Nothing done yet.
+      {{- else if .Done}}Everything here is done.
+      {{- else}}No tasks yet. Type one above and press Enter.{{end -}}
+    </p>
+    {{- end}}
+  </div>
+
+  <div id="foot">
+  <div id="trouble" role="alert"></div>
+  <div id="notice" role="status">
+    {{- if .Deleted}}
+    <form method="post" action="{{.Post "/undo"}}">
+      <span>{{.Deleted}}</span>
+      <input type="hidden" name="at" value="{{.View.Undo}}">
+      <button id="undo" class="btn btn-small">Undo</button>
+    </form>
+    {{- end -}}
+  </div>
+  </div>
+</main>
+
+</div>
+</body>
+</html>
+{{end}}
