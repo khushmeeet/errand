@@ -56,8 +56,9 @@ jobs:
           - browser: chromium
             os: ubuntu-latest
           # On a Mac, because WebKit draws some fields there as Safari does, and not on Linux.
+          # On Intel, because GitHub often has no Apple silicon runner free.
           - browser: webkit
-            os: macos-latest
+            os: macos-26-intel
     steps:
       - uses: actions/checkout@v7
 
