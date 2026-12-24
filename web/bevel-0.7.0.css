@@ -1,0 +1,1976 @@
+/*
+ * bevel.css
+ *
+ * Warm, quiet and plain: warm greys on a white page, one blue, and depth
+ * only on what you can press. Buttons, fields and switches are raised or
+ * sunk; content sits flat, drawn with hairlines. Light and dark. Built
+ * only on CSS that has been in every major browser for at least 30
+ * months. One file, no build step, no JavaScript, nothing to download.
+ *
+ * Everything sits in the five bevel.* layers below. Write your app's own CSS
+ * outside any layer and it overrides the library without !important or
+ * specificity tricks.
+ *
+ * Selectors stay at or under one class plus one state (0,2,0). Element and
+ * structural parts of a selector go inside :where() so they add nothing.
+ *
+ * Reference: site/reference.html shows every class, variant and state.
+ */
+
+@layer bevel.reset, bevel.base, bevel.layout, bevel.components, bevel.utilities;
+
+
+/* ==========================================================================
+   Reset
+   ========================================================================== */
+
+@layer bevel.reset {
+  *,
+  ::before,
+  ::after {
+    box-sizing: border-box;
+  }
+
+  :where(h1, h2, h3, h4, h5, h6, p, ul, ol, dl, dd) {
+    margin: 0;
+  }
+
+  /* An image or video wider than the screen shrinks to fit instead of
+     scrolling the page sideways (WCAG 1.4.10). */
+  :where(img, video) {
+    max-inline-size: 100%;
+    block-size: auto;
+  }
+}
+
+
+/* ==========================================================================
+   Tokens
+   Override any of these in your app's own (unlayered) :root rule.
+   ========================================================================== */
+
+@layer bevel.base {
+  /* The page can be shown light or dark, so native parts such as select
+     arrows and scrollbars follow the scheme. */
+  :where(:root) {
+    color-scheme: light dark;
+
+    /* Neutrals: warm greys on a white page. Content sits flat on these;
+       only controls are raised or sunk. */
+    --bv-color-text: #26221D;
+    --bv-color-text-soft: #4D473F;
+    --bv-color-muted: #726B61;
+    --bv-color-surface: #FFFFFF;
+    --bv-color-surface-alt: #F7F3ED;
+    --bv-color-stripe: #FAF8F4;
+    --bv-color-field: #FFFFFF;
+    --bv-color-field-border: #D6CFC3;
+    --bv-color-track: #F3EFE8;
+    --bv-color-border: #ECE7DE;
+    --bv-color-border-soft: #F3EFE8;
+    --bv-color-border-strong: #C2BAAC;
+
+    /* Action and focus: one blue for everything you can press or follow.
+       A colored button's face runs from its -top color down to its fill. */
+    --bv-color-link: #1A5AE0;
+    --bv-color-link-hover: #1448BD;
+    --bv-color-primary: #1A5AE0;
+    --bv-color-primary-top: #4379E5;
+    --bv-color-primary-hover: #1752D2;
+    --bv-color-primary-active: #1448BD;
+    --bv-color-danger: #B5301E;
+    --bv-color-danger-top: #D35444;
+    --bv-color-danger-hover: #A62B1B;
+    --bv-color-danger-active: #93241A;
+    --bv-color-on-accent: #FFFFFF;
+    --bv-color-button: #F7F4EE;
+    --bv-color-button-top: #FFFFFF;
+    --bv-color-button-hover: #EFEAE1;
+    --bv-color-button-active: #EDE8DF;
+    --bv-color-button-border: #D6CFC3;
+    --bv-color-focus: #1A5AE0;
+
+    /* Navbar: a light warm bar, a step darker than the page, raised very
+       slightly, with a highlight along its top and a hairline under it.
+       The current link sinks into it, as a pressed button does. */
+    --bv-color-navbar: #EFEAE1;
+    --bv-color-navbar-top: #F7F3EC;
+    --bv-color-navbar-current: #E2DBCF;
+    --bv-color-navbar-link: #6E675D;
+    --bv-color-navbar-link-active: #26221D;
+    --bv-color-navbar-focus: #1A5AE0;
+    --bv-color-brand: #26221D;
+
+    /* Grid paper behind the top of a .grid-paper page and in
+       .hero-unit-grid: a line every 20px, the text's line height, and every
+       fifth vertical one darker where two layers of lines meet. Set it to
+       transparent to turn the grid off. */
+    --bv-color-grid: rgba(80, 55, 20, 0.05);
+
+    /* Labels and badges: a tint, with text at 4.5:1 on it */
+    --bv-label-default-bg: #F3EFE8;
+    --bv-label-default-text: #4D473F;
+    --bv-label-success-bg: #E6F4E8;
+    --bv-label-success-text: #22663A;
+    --bv-label-warning-bg: #FCF0D6;
+    --bv-label-warning-text: #7A5208;
+    --bv-label-important-bg: #FDE6E2;
+    --bv-label-important-text: #A12A1C;
+    --bv-label-info-bg: #F2F7FF;
+    --bv-label-info-text: #1A5AE0;
+    --bv-label-inverse-bg: #26221D;
+    --bv-label-inverse-text: #FFFFFF;
+
+    /* Alerts: paler tints than the labels, edged with a hairline */
+    --bv-alert-warning-bg: #FDF6E6;
+    --bv-alert-warning-border: #F3DFB0;
+    --bv-alert-warning-text: #7A5208;
+    --bv-alert-error-bg: #FEF1EE;
+    --bv-alert-error-border: #F5CFC7;
+    --bv-alert-error-text: #A12A1C;
+    --bv-alert-success-bg: #EEF7EF;
+    --bv-alert-success-border: #CBE5D0;
+    --bv-alert-success-text: #22663A;
+    --bv-alert-info-bg: #F2F7FF;
+    --bv-alert-info-border: #CFE0FA;
+    --bv-alert-info-text: #1448BD;
+
+    /* Progress bars: each fill 3:1 against the track */
+    --bv-progress-default: #1A5AE0;
+    --bv-progress-success: #2E7D46;
+    --bv-progress-warning: #B07210;
+    --bv-progress-danger: #C2392A;
+
+    /* Form errors and code */
+    --bv-color-error: #A12A1C;
+    --bv-color-error-border: #C2392A;
+    --bv-color-code-bg: #F3EFE8;
+
+    /* Type: the system's own interface font, so nothing is downloaded and
+       the page reads like the platform it runs on. The monospace is for
+       code. 14px on a 20px line. */
+    --bv-font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --bv-font-mono: ui-monospace, "SF Mono", Menlo, "Cascadia Mono", Consolas, "Liberation Mono", monospace;
+    --bv-font-size: 0.875rem;
+    --bv-line-height: 1.25rem;
+
+    /* Spacing */
+    --bv-space-1: 0.25rem;    /* 4px */
+    --bv-space-2: 0.3125rem;  /* 5px */
+    --bv-space-3: 0.5625rem;  /* 9px */
+    --bv-space-4: 0.875rem;   /* 14px */
+    --bv-space-5: 1.125rem;   /* 18px */
+    --bv-space-6: 1.25rem;    /* 20px, gutter */
+    --bv-space-7: 2.25rem;    /* 36px */
+    --bv-space-8: 3.75rem;    /* 60px, above each page section */
+
+    /* Radius */
+    --bv-radius-sm: 5px;
+    --bv-radius: 7px;
+    --bv-radius-lg: 9px;
+    --bv-radius-pill: 999px;
+
+    /* Depth: the warm brown the shadows are drawn in, and how strong
+       resting shadows are: 0 flat, 1 as designed, 2 heavier. Both can be
+       set on any element, not only here; the shadows themselves are under
+       Shadows below. */
+    --bv-lift: 1;
+    --bv-shadow-rgb: 80, 55, 20;
+
+    /* Motion: a press takes 80ms, a change of state 150ms. */
+    --bv-duration-fast: 80ms;
+    --bv-duration: 150ms;
+    --bv-ease: ease;
+  }
+
+  /* Dark: the same roles, following the system setting unless the page
+     sets data-theme="light" on <html>. data-theme="dark" forces them on any
+     system; its block below must stay the same as this one. */
+  @media (prefers-color-scheme: dark) {
+    :where(:root:not([data-theme="light"])) {
+      --bv-color-text: #ECE6DC;
+      --bv-color-text-soft: #CFC7BA;
+      --bv-color-muted: #A39B8E;
+      --bv-color-surface: #1C1916;
+      --bv-color-surface-alt: #25211D;
+      --bv-color-stripe: #211E1A;
+      --bv-color-field: #171411;
+      --bv-color-field-border: #4C463E;
+      --bv-color-track: #2E2924;
+      --bv-color-border: #36312B;
+      --bv-color-border-soft: #2C2823;
+      --bv-color-border-strong: #6A6257;
+
+      --bv-color-link: #79A8F7;
+      --bv-color-link-hover: #A3C3FA;
+      --bv-color-primary: #2360DA;
+      --bv-color-primary-top: #4477E4;
+      --bv-color-primary-hover: #1F58CB;
+      --bv-color-primary-active: #1A4BAF;
+      --bv-color-danger: #B93A2B;
+      --bv-color-danger-top: #CF5245;
+      --bv-color-danger-hover: #AA3427;
+      --bv-color-danger-active: #8F2B20;
+      --bv-color-button: #2B2723;
+      --bv-color-button-top: #36312B;
+      --bv-color-button-hover: #322D28;
+      --bv-color-button-active: #211E1A;
+      --bv-color-button-border: #48423A;
+      --bv-color-focus: #79A8F7;
+
+      --bv-color-navbar: #1F1C19;
+      --bv-color-navbar-top: #27231F;
+      --bv-color-navbar-current: #161411;
+      --bv-color-navbar-link: #A39B8E;
+      --bv-color-navbar-link-active: #ECE6DC;
+      --bv-color-navbar-focus: #79A8F7;
+      --bv-color-brand: #ECE6DC;
+      --bv-color-grid: rgba(236, 230, 220, 0.035);
+
+      --bv-label-default-bg: #2E2A25;
+      --bv-label-default-text: #C9C1B4;
+      --bv-label-success-bg: #1C2E21;
+      --bv-label-success-text: #86D49A;
+      --bv-label-warning-bg: #33291A;
+      --bv-label-warning-text: #E8C177;
+      --bv-label-important-bg: #37221E;
+      --bv-label-important-text: #F4A59C;
+      --bv-label-info-bg: #1B2740;
+      --bv-label-info-text: #8EBCF7;
+      --bv-label-inverse-bg: #ECE6DC;
+      --bv-label-inverse-text: #1C1916;
+
+      --bv-alert-warning-bg: #2B2418;
+      --bv-alert-warning-border: #534526;
+      --bv-alert-warning-text: #E8C177;
+      --bv-alert-error-bg: #2E1E1B;
+      --bv-alert-error-border: #58332E;
+      --bv-alert-error-text: #F4A59C;
+      --bv-alert-success-bg: #1A271E;
+      --bv-alert-success-border: #2C4A33;
+      --bv-alert-success-text: #86D49A;
+      --bv-alert-info-bg: #19243A;
+      --bv-alert-info-border: #2C4672;
+      --bv-alert-info-text: #8EBCF7;
+
+      --bv-progress-default: #79A8F7;
+      --bv-progress-success: #4FA864;
+      --bv-progress-warning: #D9A23F;
+      --bv-progress-danger: #E0645A;
+
+      --bv-color-error: #F4A59C;
+      --bv-color-error-border: #E0645A;
+      --bv-color-code-bg: #2A2622;
+    }
+  }
+
+  :where(:root[data-theme="dark"]) {
+    --bv-color-text: #ECE6DC;
+    --bv-color-text-soft: #CFC7BA;
+    --bv-color-muted: #A39B8E;
+    --bv-color-surface: #1C1916;
+    --bv-color-surface-alt: #25211D;
+    --bv-color-stripe: #211E1A;
+    --bv-color-field: #171411;
+    --bv-color-field-border: #4C463E;
+    --bv-color-track: #2E2924;
+    --bv-color-border: #36312B;
+    --bv-color-border-soft: #2C2823;
+    --bv-color-border-strong: #6A6257;
+
+    --bv-color-link: #79A8F7;
+    --bv-color-link-hover: #A3C3FA;
+    --bv-color-primary: #2360DA;
+    --bv-color-primary-top: #4477E4;
+    --bv-color-primary-hover: #1F58CB;
+    --bv-color-primary-active: #1A4BAF;
+    --bv-color-danger: #B93A2B;
+    --bv-color-danger-top: #CF5245;
+    --bv-color-danger-hover: #AA3427;
+    --bv-color-danger-active: #8F2B20;
+    --bv-color-button: #2B2723;
+    --bv-color-button-top: #36312B;
+    --bv-color-button-hover: #322D28;
+    --bv-color-button-active: #211E1A;
+    --bv-color-button-border: #48423A;
+    --bv-color-focus: #79A8F7;
+
+    --bv-color-navbar: #1F1C19;
+    --bv-color-navbar-top: #27231F;
+    --bv-color-navbar-current: #161411;
+    --bv-color-navbar-link: #A39B8E;
+    --bv-color-navbar-link-active: #ECE6DC;
+    --bv-color-navbar-focus: #79A8F7;
+    --bv-color-brand: #ECE6DC;
+    --bv-color-grid: rgba(236, 230, 220, 0.035);
+
+    --bv-label-default-bg: #2E2A25;
+    --bv-label-default-text: #C9C1B4;
+    --bv-label-success-bg: #1C2E21;
+    --bv-label-success-text: #86D49A;
+    --bv-label-warning-bg: #33291A;
+    --bv-label-warning-text: #E8C177;
+    --bv-label-important-bg: #37221E;
+    --bv-label-important-text: #F4A59C;
+    --bv-label-info-bg: #1B2740;
+    --bv-label-info-text: #8EBCF7;
+    --bv-label-inverse-bg: #ECE6DC;
+    --bv-label-inverse-text: #1C1916;
+
+    --bv-alert-warning-bg: #2B2418;
+    --bv-alert-warning-border: #534526;
+    --bv-alert-warning-text: #E8C177;
+    --bv-alert-error-bg: #2E1E1B;
+    --bv-alert-error-border: #58332E;
+    --bv-alert-error-text: #F4A59C;
+    --bv-alert-success-bg: #1A271E;
+    --bv-alert-success-border: #2C4A33;
+    --bv-alert-success-text: #86D49A;
+    --bv-alert-info-bg: #19243A;
+    --bv-alert-info-border: #2C4672;
+    --bv-alert-info-text: #8EBCF7;
+
+    --bv-progress-default: #79A8F7;
+    --bv-progress-success: #4FA864;
+    --bv-progress-warning: #D9A23F;
+    --bv-progress-danger: #E0645A;
+
+    --bv-color-error: #F4A59C;
+    --bv-color-error-border: #E0645A;
+    --bv-color-code-bg: #2A2622;
+  }
+
+  /* Shadows. Depth means you can press it. Controls are raised: a white
+     line along the top inside edge and a 1px shadow under them. Fields and
+     tracks are sunk: a shade along their top inside edge. Pressed controls
+     sink further. Content (tables, alerts, labels, wells, the hero) is
+     flat, drawn with hairlines only.
+
+     These are worked out on every element rather than once on the root,
+     so --bv-lift or --bv-shadow-rgb set on a sidebar or a single button
+     reaches the shadows inside it. The flip side: to replace one of these
+     eight tokens, set it on the control's own class, or on *, not on :root
+     (--bv-lift and --bv-shadow-rgb themselves still work on :root). The
+     dark pair must stay the same, as with the colors. */
+  :where(*) {
+    --bv-shadow-button: inset 0 1px 0 #FFFFFF, 0 1px 1px rgba(var(--bv-shadow-rgb), calc(0.08 * var(--bv-lift)));
+    --bv-shadow-button-accent: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 1px 1px rgba(var(--bv-shadow-rgb), calc(0.14 * var(--bv-lift)));
+    --bv-shadow-pressed: inset 0 1px 2px rgba(var(--bv-shadow-rgb), 0.14);
+    --bv-shadow-pressed-accent: inset 0 1px 3px rgba(var(--bv-shadow-rgb), 0.25);
+    --bv-shadow-field: inset 0 1px 2px rgba(var(--bv-shadow-rgb), calc(0.07 * var(--bv-lift)));
+    --bv-shadow-track: inset 0 1px 2px rgba(var(--bv-shadow-rgb), calc(0.07 * var(--bv-lift)));
+    --bv-shadow-navbar: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 1px 0 #DDD5C8, 0 1px 4px rgba(var(--bv-shadow-rgb), calc(0.14 * var(--bv-lift)));
+    --bv-shadow-navbar-current: inset 0 2px 3px rgba(var(--bv-shadow-rgb), 0.1);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :where(:root:not([data-theme="light"]), :root:not([data-theme="light"]) *) {
+      --bv-shadow-button: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 1px 1px rgba(0, 0, 0, calc(0.4 * var(--bv-lift)));
+      --bv-shadow-button-accent: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 1px 1px rgba(0, 0, 0, calc(0.5 * var(--bv-lift)));
+      --bv-shadow-pressed: inset 0 1px 2px rgba(0, 0, 0, 0.45);
+      --bv-shadow-pressed-accent: inset 0 1px 3px rgba(0, 0, 0, 0.5);
+      --bv-shadow-field: inset 0 1px 2px rgba(0, 0, 0, calc(0.35 * var(--bv-lift)));
+      --bv-shadow-track: inset 0 1px 2px rgba(0, 0, 0, calc(0.35 * var(--bv-lift)));
+      --bv-shadow-navbar: 0 1px 0 #34302A, 0 1px 4px rgba(0, 0, 0, calc(0.45 * var(--bv-lift)));
+      --bv-shadow-navbar-current: inset 0 2px 4px rgba(0, 0, 0, 0.3);
+    }
+  }
+
+  :where(:root[data-theme="dark"], :root[data-theme="dark"] *) {
+    --bv-shadow-button: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 1px 1px rgba(0, 0, 0, calc(0.4 * var(--bv-lift)));
+    --bv-shadow-button-accent: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 1px 1px rgba(0, 0, 0, calc(0.5 * var(--bv-lift)));
+    --bv-shadow-pressed: inset 0 1px 2px rgba(0, 0, 0, 0.45);
+    --bv-shadow-pressed-accent: inset 0 1px 3px rgba(0, 0, 0, 0.5);
+    --bv-shadow-field: inset 0 1px 2px rgba(0, 0, 0, calc(0.35 * var(--bv-lift)));
+    --bv-shadow-track: inset 0 1px 2px rgba(0, 0, 0, calc(0.35 * var(--bv-lift)));
+    --bv-shadow-navbar: 0 1px 0 #34302A, 0 1px 4px rgba(0, 0, 0, calc(0.45 * var(--bv-lift)));
+    --bv-shadow-navbar-current: inset 0 2px 4px rgba(0, 0, 0, 0.3);
+  }
+
+  /* A forced scheme turns native parts such as select arrows to match. */
+  :where(:root[data-theme="light"]) {
+    color-scheme: light;
+  }
+
+  :where(:root[data-theme="dark"]) {
+    color-scheme: dark;
+  }
+}
+
+
+/* ==========================================================================
+   Base: text
+   ========================================================================== */
+
+@layer bevel.base {
+  /* 20px lines at 14px, as a ratio rather than a length, so text an app sets
+     larger keeps proportional leading instead of inheriting a fixed 20px.
+     Long words, paths and hashes break before they widen the page. */
+  :where(body) {
+    margin: 0;
+    font-family: var(--bv-font-sans);
+    font-size: var(--bv-font-size);
+    line-height: 1.4286;
+    color: var(--bv-color-text);
+    overflow-wrap: break-word;
+    background-color: var(--bv-color-surface);
+  }
+
+  /* About 70 characters a line at any text size. */
+  :where(p) {
+    max-inline-size: 56ch;
+    margin-block: 0 var(--bv-space-3);
+  }
+
+  /* Every link keeps a faint underline, so it doesn't rely on color alone:
+     the link blue is under 3:1 against body text (WCAG 1.4.1). It sits a
+     little below the letters, clear of their descenders. Navbar links, the
+     brand and link buttons turn it off. */
+  :where(a) {
+    color: var(--bv-color-link);
+    text-decoration-line: underline;
+    text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+    text-underline-offset: 0.2em;
+    transition: color var(--bv-duration) var(--bv-ease);
+  }
+
+  /* Hover styles only where there's a pointer that hovers: on touch, :hover
+     sticks after a tap until the next tap elsewhere. */
+  @media (hover: hover) {
+    :where(a:hover) {
+      color: var(--bv-color-link-hover);
+      text-decoration-color: currentColor;
+    }
+  }
+
+  /* One focus ring for everything that can take focus. Components that need
+     it inside their own box change only the offset. */
+  :where(:focus-visible) {
+    outline: 2px solid var(--bv-color-focus);
+    outline-offset: 1px;
+  }
+
+  /* A heading sits half a line above what it introduces and a full line below
+     whatever came before it, so it always reads with the block under it. At
+     the top of a column, alert or well there's nothing above it, so it gets
+     no space there and lines up with its neighbours. */
+  :where(h1, h2, h3, h4, h5, h6) {
+    margin-block: 0 var(--bv-space-3);
+    font-weight: 600;
+    color: var(--bv-color-text);
+  }
+
+  :where(h1, h2, h3, h4, h5, h6):where(:not(:first-child)) {
+    margin-block-start: var(--bv-space-5);
+  }
+
+  /* Large text looks loose at the default spacing; a little negative
+     tracking closes it. */
+  :where(h1) {
+    font-size: 1.75rem;
+    line-height: 2.25rem;
+    letter-spacing: -0.02em;
+  }
+
+  /* A section label: small muted capitals, tracked out, with more room
+     above it than other headings get, since it starts a new part of the
+     page. */
+  :where(h2) {
+    font-size: 0.6875rem;
+    font-weight: 700;
+    line-height: 1.25rem;
+    color: var(--bv-color-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  :where(h2):where(:not(:first-child)) {
+    margin-block-start: var(--bv-space-7);
+  }
+
+  /* A dotted leader runs from the label to the end of the line, where the
+     subtitle sits, as a count or a date. Only when the heading is plain
+     text and a subtitle: a heading with no subtitle, or other markup
+     inside, keeps ordinary flow, so it still follows text-align. */
+  :where(h2:has(> small):not(:has(> :not(small)))) {
+    display: flex;
+    gap: 0.75rem;
+    align-items: baseline;
+  }
+
+  :where(h2:has(> small):not(:has(> :not(small))))::after {
+    flex: 1;
+    order: 1;
+    align-self: center;
+    min-inline-size: var(--bv-space-5);
+    content: "";
+    border-block-end: 1px dotted var(--bv-color-border-strong);
+  }
+
+  :where(h3) { font-size: 0.9375rem; line-height: 1.5rem; }
+  :where(h4) { font-size: 0.875rem; line-height: 1.25rem; }
+  :where(h5) { font-size: 0.8125rem; line-height: 1.25rem; }
+
+  :where(h6) {
+    font-size: 0.6875rem;
+    line-height: 1.25rem;
+    color: var(--bv-color-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  /* Outside headings, small keeps the surrounding size, as in 2.0. Before
+     the subtitle rules below: all are zero specificity, so the later wins. */
+  :where(small) {
+    font-size: 100%;
+  }
+
+  /* Line height 1, so the smaller text sitting lower on the heading's line
+     doesn't make that line taller: a heading with a subtitle is as tall as
+     one without. The tracking is set for the heading's size, not the
+     subtitle's. */
+  :where(h1 small, h2 small, h3 small) {
+    font-size: 0.9375rem;
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: normal;
+    color: var(--bv-color-muted);
+  }
+
+  :where(h3 small) {
+    font-size: 0.8125rem;
+  }
+
+  /* At the leader's far end, in the label's size but not its capitals. */
+  :where(h2 small) {
+    order: 2;
+    font-size: 0.75rem;
+    font-weight: 400;
+    text-transform: none;
+  }
+
+  :where(.lead) {
+    margin-block-end: var(--bv-space-5);
+    font-size: 0.9375rem;
+    line-height: 1.5rem;
+    color: var(--bv-color-text-soft);
+  }
+
+  :where(strong, b) {
+    font-weight: 600;
+  }
+
+  :where(code, pre) {
+    font-family: var(--bv-font-mono);
+  }
+
+  /* line-height 1 keeps a line with inline code at 20px: the mono font's
+     taller metrics would otherwise stretch it in Firefox and WebKit. Inside
+     pre, the pre's own line height still sets each line. */
+  :where(code) {
+    padding: 0.125rem 0.3125rem;
+    font-size: 0.8125rem;
+    line-height: 1;
+    color: var(--bv-color-text);
+    background-color: var(--bv-color-code-bg);
+    border-radius: var(--bv-radius-sm);
+  }
+
+  :where(pre) {
+    display: block;
+    padding: 0.75rem 1rem;
+    margin-block: 0 var(--bv-space-3);
+    font-size: 0.8125rem;
+    line-height: var(--bv-line-height);
+    color: var(--bv-color-text);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    background-color: var(--bv-color-surface-alt);
+    border: 1px solid var(--bv-color-border);
+    border-radius: var(--bv-radius);
+  }
+
+  :where(pre code) {
+    padding: 0;
+    font-size: inherit;
+    color: inherit;
+    background-color: transparent;
+  }
+
+  /* A hairline, nothing more. */
+  :where(hr) {
+    margin-block: var(--bv-space-5);
+    margin-inline: 0;
+    border: 0;
+    border-block-start: 1px solid var(--bv-color-border);
+  }
+}
+
+
+/* ==========================================================================
+   Base: form controls
+   A bare field already looks right; classes add grouping, help and errors.
+   ========================================================================== */
+
+@layer bevel.base {
+  :where(label) {
+    display: block;
+    margin-block-end: var(--bv-space-2);
+    font-size: var(--bv-font-size);
+    font-weight: 500;
+    line-height: var(--bv-line-height);
+    color: var(--bv-color-text);
+  }
+
+  /* A fieldset groups controls, such as a set of radios, without drawing a
+     box; its legend reads like a label. */
+  :where(fieldset) {
+    min-inline-size: 0;
+    padding: 0;
+    margin: 0;
+    border: 0;
+  }
+
+  :where(legend) {
+    padding: 0;
+    margin-block-end: var(--bv-space-2);
+    font-size: var(--bv-font-size);
+    font-weight: 500;
+    line-height: var(--bv-line-height);
+    color: var(--bv-color-text);
+  }
+
+  :where(
+    input:not([type]),
+    input[type="text"],
+    input[type="email"],
+    input[type="password"],
+    input[type="search"],
+    input[type="number"],
+    input[type="url"],
+    input[type="tel"],
+    input[type="date"],
+    input[type="datetime-local"],
+    input[type="month"],
+    input[type="week"],
+    input[type="time"],
+    select,
+    textarea
+  ) {
+    display: block;
+    width: 100%;
+    max-width: 17.5rem;
+    height: 1.875rem;
+    padding: 0.25rem 0.5rem;
+    margin: 0;
+    font-family: inherit;
+    font-size: var(--bv-font-size);
+    line-height: var(--bv-line-height);
+    color: var(--bv-color-text);
+    background-color: var(--bv-color-field);
+    border: 1px solid var(--bv-color-field-border);
+    border-block-start-color: var(--bv-color-border-strong);
+    border-radius: var(--bv-radius);
+    box-shadow: var(--bv-shadow-field);
+    transition: border-color var(--bv-duration) var(--bv-ease);
+  }
+
+  /* On a touch screen a control grows to 40px, a fingertip's width. */
+  @media (pointer: coarse) {
+    :where(
+      input:not([type]),
+      input[type="text"],
+      input[type="email"],
+      input[type="password"],
+      input[type="search"],
+      input[type="number"],
+      input[type="url"],
+      input[type="tel"],
+      input[type="date"],
+      input[type="datetime-local"],
+      input[type="month"],
+      input[type="week"],
+      input[type="time"],
+      select
+    ) {
+      height: 2.5rem;
+    }
+  }
+
+  /* The native arrow stays. */
+  :where(select) {
+    padding-block: 0.1875rem;
+  }
+
+  /* A list box shows its rows, not one 30px line of them. */
+  :where(select[multiple], select[size]) {
+    height: auto;
+  }
+
+  :where(textarea) {
+    height: auto;
+    min-height: 5.625rem;
+  }
+
+  /* Not yet Widely available; browsers without it keep their own resizing. */
+  @supports (resize: vertical) {
+    :where(textarea) {
+      resize: vertical;
+    }
+  }
+
+  :where(input, textarea)::placeholder {
+    color: var(--bv-color-muted);
+    opacity: 1;
+  }
+
+  :where(input, select, textarea):where(:disabled, [readonly]) {
+    background-color: var(--bv-color-surface-alt);
+    border-color: var(--bv-color-border);
+  }
+
+  :where(input, select, textarea):where(:disabled) {
+    cursor: not-allowed;
+  }
+
+  /* Text fields show the ring however they took focus, by mouse or by
+     keyboard, since that's where typing will go. */
+  :where(
+    input:not([type]),
+    input[type="text"],
+    input[type="email"],
+    input[type="password"],
+    input[type="search"],
+    input[type="number"],
+    input[type="url"],
+    input[type="tel"],
+    input[type="date"],
+    input[type="datetime-local"],
+    input[type="month"],
+    input[type="week"],
+    input[type="time"],
+    select,
+    textarea
+  ):where(:focus) {
+    outline: 2px solid var(--bv-color-focus);
+    outline-offset: 1px;
+  }
+
+  /* Not yet Widely available; browsers without it keep their native tint. */
+  @supports (accent-color: auto) {
+    :where(input[type="checkbox"], input[type="radio"]) {
+      accent-color: var(--bv-color-link);
+    }
+  }
+}
+
+
+/* ==========================================================================
+   Layout
+   ========================================================================== */
+
+@layer bevel.layout {
+  /* Max width is the content width plus 20px of padding each side. */
+  .container {
+    margin-inline: auto;
+    padding-inline: var(--bv-space-6);
+  }
+
+  @media (width >= 768px) {
+    .container { max-width: 764px; }
+  }
+
+  @media (width >= 980px) {
+    .container { max-width: 980px; }
+  }
+
+  @media (width >= 1200px) {
+    .container { max-width: 1210px; }
+  }
+
+  /* Equal columns, as many as fit at 220px or wider. A row ends with one
+     rhythm line, like a table or an alert; see Utilities for why that holds
+     whatever the columns end with. */
+  .row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+    gap: var(--bv-space-5) var(--bv-space-6);
+    margin-block-end: var(--bv-space-5);
+  }
+
+  /* Fixed counts from 768px up; one column below. At the 940px container
+     these give 2.0's span6, span4 and span3 widths. */
+  .cols-2,
+  .cols-3,
+  .cols-4 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  @media (width >= 768px) {
+    .cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
+
+  .section {
+    padding-block-start: var(--bv-space-8);
+  }
+
+  .section:first-child {
+    padding-block-start: var(--bv-space-5);
+  }
+
+  /* Grid paper on <body>, as on the 2.0 docs' pages: a 320px band under
+     the 40px navbar, fading into the page over its last 120px, so it sits
+     behind a page's opening and never behind its text. Opt in, for the
+     page that opens an app; the rest stay plain. */
+  .grid-paper {
+    background-image:
+      linear-gradient(transparent 200px, var(--bv-color-surface) 320px),
+      repeating-linear-gradient(90deg, var(--bv-color-grid) 0 1px, transparent 1px 100px),
+      repeating-linear-gradient(90deg, var(--bv-color-grid) 0 1px, transparent 1px 20px),
+      repeating-linear-gradient(var(--bv-color-grid) 0 1px, transparent 1px 20px);
+    background-repeat: no-repeat;
+    background-position: 0 2.5rem;
+    background-size: 100% 320px;
+  }
+
+  .page-header {
+    padding-block-end: 1.0625rem;
+    margin-block: var(--bv-space-5);
+    border-block-end: 1px solid var(--bv-color-border);
+  }
+
+  /* The header's padding and rule set the space around its title. */
+  .page-header :where(h1, h2, h3, h4, h5, h6) {
+    margin: 0;
+  }
+
+  .page-header :where(h1) {
+    font-size: 1.75rem;
+    line-height: 2.5rem;
+  }
+}
+
+
+/* ==========================================================================
+   Navbar
+   ========================================================================== */
+
+@layer bevel.components {
+  /* The first thing in the page: off-screen until it takes keyboard focus,
+     then over the top-left of the bar, so keyboard users can jump past the
+     navbar to the page's main content. */
+  .skip-link {
+    position: absolute;
+    inset-block-start: 0.375rem;
+    inset-inline-start: -999rem;
+    z-index: 1031;
+    padding: var(--bv-space-1) 0.625rem;
+    color: var(--bv-color-link);
+    background-color: var(--bv-color-surface);
+    border: 1px solid var(--bv-color-border-strong);
+    border-radius: var(--bv-radius);
+  }
+
+  .skip-link:focus {
+    inset-inline-start: var(--bv-space-6);
+  }
+
+  /* A light warm bar, a step darker than the page, with a highlight along
+     its top, a hairline under it and a faint shadow on the page, so it
+     sits just above the page. The lines are shadows, not borders, so the
+     bar stays 40px tall. */
+  .navbar-inner {
+    min-height: 2.5rem;
+    background-color: var(--bv-color-navbar);
+    background-image: linear-gradient(var(--bv-color-navbar-top), var(--bv-color-navbar));
+    box-shadow: var(--bv-shadow-navbar);
+  }
+
+  /* Stays at the top while the page scrolls under it, as in the 2.0 docs.
+     Below 768px the links wrap onto more rows, so the bar scrolls away
+     instead of covering the top of a small screen. */
+  @media (width >= 768px) {
+    .navbar-sticky {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 1030;
+    }
+
+    /* Anchor jumps and keyboard focus stop below the bar, never under it
+       (WCAG 2.4.11). */
+    :where(html:has(.navbar-sticky)) {
+      scroll-padding-block-start: calc(2.5rem + var(--bv-space-5));
+    }
+  }
+
+  .navbar .container {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+  }
+
+  .nav {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  /* A button in a nav, such as a light and dark switch, looks like a link.
+     Each fills the 40px bar from top to bottom, as in 0.6.0, so the current
+     page's tab runs the bar's full height. */
+  .nav > :where(a, button:not([hidden])) {
+    display: block;
+    padding: 0.6875rem 0.625rem;
+    font-size: 0.8125rem;
+    line-height: 1.125rem;
+    color: var(--bv-color-navbar-link);
+    text-decoration: none;
+    white-space: nowrap;
+    transition: color var(--bv-duration) var(--bv-ease);
+  }
+
+  /* Its content is centered, so an icon on its own sits in the middle of
+     the bar rather than on the text's baseline. */
+  .nav > :where(button:not([hidden])) {
+    display: flex;
+    gap: var(--bv-space-2);
+    align-items: center;
+  }
+
+  .nav > :where(button) {
+    margin: 0;
+    font-family: inherit;
+    cursor: pointer;
+    background-color: transparent;
+    border: 0;
+  }
+
+  @media (hover: hover) {
+    .nav > :where(a, button):hover {
+      color: var(--bv-color-navbar-link-active);
+    }
+  }
+
+  /* The current page sinks into the bar, as a pressed button does: a
+     darker tab the bar's full height, with a light shadow inside its top
+     edge. Its text takes the stronger link color, and the tab's shape
+     marks it too, so it doesn't rely on color. A hovered link takes that
+     color. */
+  .nav > :where(a):is(.active, [aria-current="page"]) {
+    color: var(--bv-color-navbar-link-active);
+    background-color: var(--bv-color-navbar-current);
+    box-shadow: var(--bv-shadow-navbar-current);
+  }
+
+  /* Forced colors make every link the same color and drop the tab, so the
+     current page takes the system's selection colors instead. */
+  @media (forced-colors: active) {
+    .nav > :where(a):is(.active, [aria-current="page"]) {
+      color: HighlightText;
+      background-color: Highlight;
+    }
+  }
+
+  /* Keep the ring inside the bar. */
+  .nav > :where(a, button):focus-visible,
+  .brand:focus-visible {
+    outline-color: var(--bv-color-navbar-focus);
+    outline-offset: -2px;
+  }
+
+  /* A hairline between groups of links; hidden once links start to wrap. */
+  .divider-vertical {
+    display: none;
+    width: 1px;
+    margin: 0.75rem var(--bv-space-3);
+    background-color: var(--bv-color-field-border);
+  }
+
+  @media (width >= 768px) {
+    .divider-vertical { display: block; }
+  }
+
+  /* Source order picks the side: first in the bar, the brand sits on the
+     left; after the links, it is pushed to the right. As in 2.0, padding on
+     both sides and a negative margin on the outer one keep the text on the
+     content edge while leaving room for the focus ring inside the box. */
+  .brand {
+    display: block;
+    padding-block: 0.625rem;
+    padding-inline: 1.25rem;
+    margin-inline-start: -1.25rem;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    line-height: 1.25rem;
+    color: var(--bv-color-brand);
+    text-decoration: none;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+  }
+
+  .nav ~ .brand {
+    margin-inline: auto -1.25rem;
+  }
+
+  /* Takes the free space and sets its links at the far end, which pushes the
+     group, and everything after it, to the right. Growing rather than an
+     auto margin leaves a brand after it flush against the links, and still
+     pushed right when it wraps onto a row of its own. */
+  .nav-end {
+    flex-grow: 1;
+    justify-content: flex-end;
+  }
+}
+
+
+/* ==========================================================================
+   Buttons
+   Variants and sizes only reassign the --bv-btn-* variables.
+   ========================================================================== */
+
+@layer bevel.components {
+  /* The face runs from a lighter top down to the fill, under a white
+     line along its top edge: lit from above, and the one thing on the page
+     that is raised, because you can press it. 30px tall. The top color
+     fades to transparent over the fill rather than to the fill itself:
+     it looks the same, and hover can then change the fill, a color that
+     eases over 150ms, where a gradient can only swap at once. */
+  .btn {
+    --bv-btn-color: var(--bv-color-text);
+    --bv-btn-top: var(--bv-color-button-top);
+    --bv-btn-bg: var(--bv-color-button);
+    --bv-btn-bg-hover: var(--bv-color-button-hover);
+    --bv-btn-bg-active: var(--bv-color-button-active);
+    --bv-btn-border: var(--bv-color-button-border);
+    --bv-btn-shadow: var(--bv-shadow-button);
+    --bv-btn-shadow-pressed: var(--bv-shadow-pressed);
+    --bv-btn-padding: 0.3125rem 0.75rem;
+    --bv-btn-font-size: 0.8125rem;
+    --bv-btn-line-height: 1.125rem;
+    --bv-btn-radius: var(--bv-radius);
+
+    display: inline-flex;
+    gap: 0.375rem;
+    align-items: center;
+    justify-content: center;
+    padding: var(--bv-btn-padding);
+    margin: 0;
+    font-family: inherit;
+    font-size: var(--bv-btn-font-size);
+    font-weight: 600;
+    line-height: var(--bv-btn-line-height);
+    color: var(--bv-btn-color);
+    text-align: center;
+    text-decoration: none;
+    vertical-align: middle;
+    cursor: pointer;
+    background-color: var(--bv-btn-bg);
+    background-image: linear-gradient(var(--bv-btn-top), transparent);
+    border: 1px solid var(--bv-btn-border);
+    border-block-end-color: color-mix(in srgb, var(--bv-btn-border), #000000 10%);
+    border-radius: var(--bv-btn-radius);
+    box-shadow: var(--bv-btn-shadow);
+    transition:
+      transform var(--bv-duration-fast) var(--bv-ease),
+      box-shadow var(--bv-duration-fast) var(--bv-ease),
+      background-color var(--bv-duration) var(--bv-ease);
+  }
+
+  /* The bottom of the face darkens. Pointers that hover only: on touch it
+     would stick after a tap. */
+  @media (hover: hover) {
+    .btn:hover {
+      background-color: var(--bv-btn-bg-hover);
+    }
+  }
+
+  /* Pressed, or latched down as a toggle: the face goes flat, sinks into
+     the page and moves down 1px, so the state doesn't rely on color
+     alone. The fill changes in 80ms, as quickly as the gradient goes, so
+     a toggle latched by a script doesn't show a flat face mid-fade. */
+  .btn:is(:active, .active, [aria-pressed="true"]) {
+    background-color: var(--bv-btn-bg-active);
+    background-image: none;
+    box-shadow: var(--bv-btn-shadow-pressed);
+    transition-duration: var(--bv-duration-fast);
+  }
+
+  .btn:active {
+    transform: translateY(1px);
+  }
+
+  /* Forced colors drop the shadow and the fill, so a pressed or latched
+     button takes the system's selection colors instead. */
+  @media (forced-colors: active) {
+    .btn:is(:active, .active, [aria-pressed="true"]) {
+      color: HighlightText;
+      background-color: Highlight;
+    }
+  }
+
+  /* Last, so a disabled button never shows hover or press. */
+  .btn:is(:disabled, .disabled, [aria-disabled="true"]) {
+    cursor: not-allowed;
+    background-color: var(--bv-btn-bg);
+    background-image: linear-gradient(var(--bv-btn-top), transparent);
+    box-shadow: none;
+    opacity: 0.5;
+    transform: none;
+  }
+
+  .btn-primary,
+  .btn-danger {
+    --bv-btn-color: var(--bv-color-on-accent);
+    --bv-btn-shadow: var(--bv-shadow-button-accent);
+    --bv-btn-shadow-pressed: var(--bv-shadow-pressed-accent);
+  }
+
+  .btn-primary {
+    --bv-btn-top: var(--bv-color-primary-top);
+    --bv-btn-bg: var(--bv-color-primary);
+    --bv-btn-bg-hover: var(--bv-color-primary-hover);
+    --bv-btn-bg-active: var(--bv-color-primary);
+    --bv-btn-border: var(--bv-color-primary-active);
+  }
+
+  .btn-danger {
+    --bv-btn-top: var(--bv-color-danger-top);
+    --bv-btn-bg: var(--bv-color-danger);
+    --bv-btn-bg-hover: var(--bv-color-danger-hover);
+    --bv-btn-bg-active: var(--bv-color-danger);
+    --bv-btn-border: var(--bv-color-danger-active);
+  }
+
+  /* Small keeps the 30px default height in a smaller font; large is 40px. */
+  .btn-small {
+    --bv-btn-padding: 0.3125rem 0.625rem;
+    --bv-btn-font-size: 0.75rem;
+    --bv-btn-line-height: 1.125rem;
+  }
+
+  .btn-large {
+    --bv-btn-padding: 0.5625rem 1rem;
+    --bv-btn-font-size: 0.875rem;
+    --bv-btn-line-height: 1.25rem;
+    --bv-btn-radius: var(--bv-radius-lg);
+  }
+
+  /* On a touch screen a button grows to 40px, a fingertip's width. */
+  @media (pointer: coarse) {
+    .btn {
+      min-height: 2.5rem;
+    }
+  }
+
+  .btn-group {
+    display: inline-flex;
+    vertical-align: middle;
+  }
+
+  .btn-group > :where(.btn + .btn) {
+    margin-inline-start: -1px;
+  }
+
+  .btn-group > :where(.btn:not(:first-child)) {
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
+  }
+
+  .btn-group > :where(.btn:not(:last-child)) {
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
+  }
+
+  /* Lift the hovered or focused button so its whole border shows. */
+  .btn-group > :where(.btn):is(:hover, :focus-visible) {
+    z-index: 1;
+  }
+
+  .btn-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.625rem;
+    align-items: center;
+    margin-block-end: var(--bv-space-5);
+  }
+}
+
+
+/* ==========================================================================
+   Forms
+   ========================================================================== */
+
+@layer bevel.components {
+  .control-group {
+    margin-block-end: var(--bv-space-5);
+  }
+
+  .help-block {
+    display: block;
+    margin-block: var(--bv-space-2) 0;
+    font-size: var(--bv-font-size);
+    line-height: var(--bv-line-height);
+    color: var(--bv-color-muted);
+  }
+
+  .input-block {
+    max-width: none;
+  }
+
+  .input-small {
+    max-width: 5.625rem;
+  }
+
+  /* A field with a fixed prefix or suffix, such as $ or MB. The add-on's
+     place in the markup picks its side, so both 2.x class names do the same
+     thing. The field keeps its own width and gives way on a narrow screen. */
+  .input-prepend,
+  .input-append {
+    display: flex;
+  }
+
+  .input-prepend > :where(input, select),
+  .input-append > :where(input, select) {
+    min-width: 0;
+  }
+
+  /* Over the add-on beside it, so its focus ring isn't cut off. */
+  .input-prepend > :where(input, select):focus,
+  .input-append > :where(input, select):focus {
+    z-index: 1;
+  }
+
+  /* Square at least, as tall as the field, with the same darker top
+     edge, so the line along the top doesn't change shade where they meet.
+     Its content is centered, so it stays level with the field's text when
+     a touch screen makes the field 40px tall. */
+  .add-on {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.875rem;
+    padding: var(--bv-space-1) var(--bv-space-2);
+    font-size: var(--bv-font-size);
+    line-height: var(--bv-line-height);
+    color: var(--bv-color-muted);
+    text-align: center;
+    white-space: nowrap;
+    background-color: var(--bv-color-surface-alt);
+    border: 1px solid var(--bv-color-field-border);
+    border-block-start-color: var(--bv-color-border-strong);
+    border-radius: var(--bv-radius);
+  }
+
+  /* On a touch screen the field grows to 40px, so the add-on grows as wide
+     to stay square. */
+  @media (pointer: coarse) {
+    .add-on {
+      min-width: 2.5rem;
+    }
+  }
+
+  /* One line between the add-on and the field: the add-on gives up its
+     side, and the joined corners are square. */
+  .add-on:first-child {
+    border-inline-end-width: 0;
+  }
+
+  .add-on:last-child {
+    border-inline-start-width: 0;
+  }
+
+  .input-prepend > :where(:not(:first-child)),
+  .input-append > :where(:not(:first-child)) {
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
+  }
+
+  .input-prepend > :where(:not(:last-child)),
+  .input-append > :where(:not(:last-child)) {
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
+  }
+
+  /* An option reads as text, not as a field's label: regular weight. */
+  .checkbox,
+  .radio {
+    display: flex;
+    gap: 0.375rem;
+    align-items: flex-start;
+    width: fit-content;
+    max-width: 100%;
+    margin-block: 0;
+    font-weight: 400;
+  }
+
+  /* 6px, not 2.0's 5px, so stacked controls sit 26px apart, over WCAG
+     2.5.8's 24px. */
+  :is(.checkbox, .radio) + :is(.checkbox, .radio) {
+    margin-block-start: 0.375rem;
+  }
+
+  /* Centre the control on the first line of text. Its size is set, since
+     each engine draws its own: 12px in WebKit, 13px in Chromium, 14px in
+     Firefox. */
+  .checkbox > :where(input),
+  .radio > :where(input) {
+    flex-shrink: 0;
+    width: 0.8125rem;
+    height: 0.8125rem;
+    margin: calc((var(--bv-line-height) - 0.8125rem) / 2) 0 0;
+  }
+
+  .control-group.error :where(label, legend, .help-block) {
+    color: var(--bv-color-error);
+  }
+
+  .control-group.error :where(input:not(.btn), select, textarea),
+  :where(input, select, textarea)[aria-invalid="true"] {
+    color: var(--bv-color-error);
+    border-color: var(--bv-color-error-border);
+  }
+
+  .control-group.error :where(input:not(.btn):focus, select:focus, textarea:focus),
+  :where(input, select, textarea)[aria-invalid="true"]:focus {
+    outline-color: var(--bv-color-error-border);
+  }
+
+  /* The error alert's tint, so the text keeps 4.5:1 on it. */
+  .control-group.error :where(.add-on) {
+    color: var(--bv-alert-error-text);
+    background-color: var(--bv-alert-error-bg);
+    border-color: var(--bv-color-error-border);
+  }
+
+  .form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--bv-space-2);
+    align-items: center;
+    padding: 1.0625rem 1.25rem 1.125rem;
+    margin-block: var(--bv-space-5);
+    background-color: var(--bv-color-surface-alt);
+    border-block-start: 1px solid var(--bv-color-border);
+    border-radius: var(--bv-radius);
+  }
+}
+
+
+/* ==========================================================================
+   Tables
+   ========================================================================== */
+
+@layer bevel.components {
+  /* A rule under the head and hairlines between rows; no outer frame. Rows
+     are content, so they stay flat: no hover, and stripes only on request. */
+  .table {
+    --bv-table-cell-padding: 0.5rem;
+
+    width: 100%;
+    margin-block-end: var(--bv-space-5);
+    border-collapse: separate;
+    border-spacing: 0;
+  }
+
+  .table :where(th, td) {
+    padding: var(--bv-table-cell-padding);
+    font-size: var(--bv-font-size);
+    font-variant-numeric: tabular-nums;
+    line-height: var(--bv-line-height);
+    text-align: start;
+    vertical-align: middle;
+    border-block-start: 1px solid var(--bv-color-border-soft);
+  }
+
+  .table :where(th) {
+    font-weight: 600;
+  }
+
+  /* Column heads are labels, as h2 is: small tracked capitals in the
+     muted color, so the figures under them lead. */
+  .table :where(thead th) {
+    font-size: 0.6875rem;
+    font-weight: 700;
+    color: var(--bv-color-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    vertical-align: bottom;
+    border-block-end: 1px solid var(--bv-color-border);
+  }
+
+  /* A right-aligned column holds figures or actions, and neither breaks
+     across lines: a minus sign wrapped away from its amount reads as a
+     different number. */
+  .table .text-right {
+    white-space: nowrap;
+  }
+
+  /* The table's first row, and the first under the head, have no rule
+     above them: the table's and the head's own rules are there. */
+  .table :where(thead, thead + tbody, tbody:first-child, caption + tbody) > :where(tr:first-child) > :where(th, td) {
+    border-block-start: 0;
+  }
+
+  /* A faint warm band on every other row, for a wide table that is hard
+     to read across. */
+  .table-striped :where(tbody > tr:nth-child(odd)) > :where(th, td) {
+    background-color: var(--bv-color-stripe);
+  }
+
+  .table-bordered {
+    border: 1px solid var(--bv-color-border);
+    border-radius: var(--bv-radius);
+  }
+
+  .table-bordered :where(th, td) + :where(th, td) {
+    border-inline-start: 1px solid var(--bv-color-border);
+  }
+
+  /* Round the corner cells too, so stripes stay inside the edge. */
+  .table-bordered :where(thead, tbody:first-child, caption + tbody) > :where(tr:first-child) > :where(:first-child) {
+    border-start-start-radius: calc(var(--bv-radius) - 1px);
+  }
+
+  .table-bordered :where(thead, tbody:first-child, caption + tbody) > :where(tr:first-child) > :where(:last-child) {
+    border-start-end-radius: calc(var(--bv-radius) - 1px);
+  }
+
+  .table-bordered :where(tbody:last-child, tfoot:last-child) > :where(tr:last-child) > :where(:first-child) {
+    border-end-start-radius: calc(var(--bv-radius) - 1px);
+  }
+
+  .table-bordered :where(tbody:last-child, tfoot:last-child) > :where(tr:last-child) > :where(:last-child) {
+    border-end-end-radius: calc(var(--bv-radius) - 1px);
+  }
+
+  .table-condensed {
+    --bv-table-cell-padding: 0.25rem 0.3125rem;
+  }
+}
+
+
+/* ==========================================================================
+   Alerts
+   Variants only reassign the --bv-alert-* variables.
+   ========================================================================== */
+
+@layer bevel.components {
+  /* The 35px end padding leaves room for a close button later. */
+  .alert {
+    --bv-alert-bg: var(--bv-alert-warning-bg);
+    --bv-alert-border: var(--bv-alert-warning-border);
+    --bv-alert-text: var(--bv-alert-warning-text);
+
+    padding-block: 0.625rem;
+    padding-inline: var(--bv-space-4) 2.1875rem;
+    margin-block-end: var(--bv-space-5);
+    font-size: var(--bv-font-size);
+    line-height: var(--bv-line-height);
+    color: var(--bv-alert-text);
+    background-color: var(--bv-alert-bg);
+    border: 1px solid var(--bv-alert-border);
+    border-radius: var(--bv-radius);
+  }
+
+  .alert-error {
+    --bv-alert-bg: var(--bv-alert-error-bg);
+    --bv-alert-border: var(--bv-alert-error-border);
+    --bv-alert-text: var(--bv-alert-error-text);
+  }
+
+  .alert-success {
+    --bv-alert-bg: var(--bv-alert-success-bg);
+    --bv-alert-border: var(--bv-alert-success-border);
+    --bv-alert-text: var(--bv-alert-success-text);
+  }
+
+  .alert-info {
+    --bv-alert-bg: var(--bv-alert-info-bg);
+    --bv-alert-border: var(--bv-alert-info-border);
+    --bv-alert-text: var(--bv-alert-info-text);
+  }
+
+  .alert-block {
+    padding-block: var(--bv-space-4);
+  }
+
+  .alert-block :where(p) {
+    margin: 0;
+  }
+
+  .alert-block :where(p + p) {
+    margin-block-start: var(--bv-space-3);
+  }
+
+  .alert-heading {
+    margin-block-end: var(--bv-space-1);
+    color: inherit;
+  }
+}
+
+
+/* ==========================================================================
+   Labels and badges
+   Badges share the label's --bv-label-* variables, so one variant class
+   covers both.
+   ========================================================================== */
+
+@layer bevel.components {
+  /* A tint and its text, nothing more, and flat: 18px tall, so a chip fits
+     a line. */
+  .label,
+  .badge {
+    --bv-label-bg: var(--bv-label-default-bg);
+    --bv-label-text: var(--bv-label-default-text);
+
+    display: inline-block;
+    padding: 0.0625rem 0.375rem;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    line-height: 1rem;
+    color: var(--bv-label-text);
+    white-space: nowrap;
+    vertical-align: middle;
+    background-color: var(--bv-label-bg);
+    border-radius: var(--bv-radius-sm);
+  }
+
+  .badge {
+    padding: 0.0625rem 0.5rem;
+    font-variant-numeric: tabular-nums;
+    border-radius: var(--bv-radius-pill);
+  }
+
+  .label-success,
+  .badge-success {
+    --bv-label-bg: var(--bv-label-success-bg);
+    --bv-label-text: var(--bv-label-success-text);
+  }
+
+  .label-warning,
+  .badge-warning {
+    --bv-label-bg: var(--bv-label-warning-bg);
+    --bv-label-text: var(--bv-label-warning-text);
+  }
+
+  .label-important,
+  .badge-important {
+    --bv-label-bg: var(--bv-label-important-bg);
+    --bv-label-text: var(--bv-label-important-text);
+  }
+
+  .label-info,
+  .badge-info {
+    --bv-label-bg: var(--bv-label-info-bg);
+    --bv-label-text: var(--bv-label-info-text);
+  }
+
+  .label-inverse,
+  .badge-inverse {
+    --bv-label-bg: var(--bv-label-inverse-bg);
+    --bv-label-text: var(--bv-label-inverse-text);
+  }
+}
+
+
+/* ==========================================================================
+   Hero unit
+   Opt in: nothing is styled until a page uses the class.
+   ========================================================================== */
+
+@layer bevel.components {
+  /* A flat panel with a hairline edge. The edge is an inset shadow, not a
+     border, so the box keeps its size. Below 768px, a 20px inset and the
+     page header's title size, so the heading still fits a 320px screen. */
+  .hero-unit {
+    padding: var(--bv-space-6);
+    margin-block-end: 1.875rem;
+    background-color: var(--bv-color-surface-alt);
+    border-radius: var(--bv-radius-lg);
+    box-shadow: inset 0 0 0 1px var(--bv-color-border);
+  }
+
+  /* Half a line under the heading, as anywhere else, so its descenders
+     don't sit on the text below. */
+  .hero-unit :where(h1) {
+    margin-block: 0 var(--bv-space-3);
+    font-size: 1.75rem;
+    line-height: 2.25rem;
+  }
+
+  /* As in a well, the padding alone sets the space inside, so the space
+     under the last line matches the space over the first. */
+  .hero-unit > :where(:last-child) {
+    margin-block-end: 0;
+  }
+
+  .hero-unit :where(p) {
+    font-size: 0.9375rem;
+    line-height: 1.5rem;
+    color: var(--bv-color-text-soft);
+  }
+
+  @media (width >= 768px) {
+    .hero-unit {
+      padding: var(--bv-space-8);
+    }
+
+    .hero-unit :where(h1) {
+      font-size: 2.25rem;
+      line-height: 3rem;
+    }
+  }
+
+  /* The grid paper on the page color, edge to edge: a line every 20px and
+     every fifth vertical one darker, inside the hero's hairline. */
+  .hero-unit-grid {
+    background-color: var(--bv-color-surface);
+    background-image:
+      repeating-linear-gradient(90deg, var(--bv-color-grid) 0 1px, transparent 1px 100px),
+      repeating-linear-gradient(90deg, var(--bv-color-grid) 0 1px, transparent 1px 20px),
+      repeating-linear-gradient(var(--bv-color-grid) 0 1px, transparent 1px 20px);
+  }
+
+  /* On a .grid-paper page the hero drops its own paper and edge and sits
+     on the page's, as the 2.0 docs' masthead did: two grids that don't
+     line up would show a seam. */
+  .grid-paper :where(.hero-unit-grid) {
+    background: none;
+    box-shadow: none;
+  }
+}
+
+
+/* ==========================================================================
+   Pagination
+   ========================================================================== */
+
+@layer bevel.components {
+  /* Each link a 36px box, two rhythm lines, joined into one strip that wraps
+     on a narrow screen. The links can be pressed, so they're raised like
+     buttons; a page you can't go to is flat. Like a table, it ends with
+     one rhythm line and has none above. */
+  .pagination {
+    margin-block-end: var(--bv-space-5);
+  }
+
+  .pagination :where(ul) {
+    display: flex;
+    flex-wrap: wrap;
+    row-gap: var(--bv-space-1);
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  .pagination :where(li + li) {
+    margin-inline-start: -1px;
+  }
+
+  .pagination :where(li) > :where(a, span) {
+    display: block;
+    padding: 0 0.875rem;
+    font-variant-numeric: tabular-nums;
+    line-height: 2.125rem;
+    text-decoration: none;
+    white-space: nowrap;
+    background-color: var(--bv-color-button);
+    background-image: linear-gradient(var(--bv-color-button-top), transparent);
+    border: 1px solid var(--bv-color-button-border);
+    box-shadow: var(--bv-shadow-button);
+    transition:
+      transform var(--bv-duration-fast) var(--bv-ease),
+      box-shadow var(--bv-duration-fast) var(--bv-ease),
+      background-color var(--bv-duration) var(--bv-ease);
+  }
+
+  .pagination :where(li:first-child) > :where(a, span) {
+    border-start-start-radius: var(--bv-radius);
+    border-end-start-radius: var(--bv-radius);
+  }
+
+  .pagination :where(li:last-child) > :where(a, span) {
+    border-start-end-radius: var(--bv-radius);
+    border-end-end-radius: var(--bv-radius);
+  }
+
+  @media (hover: hover) {
+    .pagination :where(li > a:hover) {
+      background-color: var(--bv-color-button-hover);
+    }
+  }
+
+  /* Pressed, as a button is: flat, sunk and down 1px. */
+  .pagination :where(li > a:active) {
+    background-color: var(--bv-color-button-active);
+    background-image: none;
+    box-shadow: var(--bv-shadow-pressed);
+    transform: translateY(1px);
+    transition-duration: var(--bv-duration-fast);
+  }
+
+  /* Over its neighbours, and over the current page, so the whole ring
+     shows. */
+  .pagination :where(li > a:focus-visible) {
+    position: relative;
+    z-index: 2;
+  }
+
+  /* A page you can't go to, such as Previous on the first page, or a gap
+     between page numbers: a span, or a link marked disabled. */
+  .pagination :where(li > span, .disabled > a, li > a[aria-disabled="true"]) {
+    color: var(--bv-color-muted);
+    cursor: default;
+    background-color: var(--bv-color-surface);
+    background-image: none;
+    box-shadow: none;
+    transform: none;
+  }
+
+  /* The current page is filled with the blue and sunk in, so it doesn't
+     rely on hue alone. Over the next page, so its whole edge shows. */
+  .pagination :where(.active > a, .active > span, li > [aria-current="page"]) {
+    position: relative;
+    z-index: 1;
+    font-weight: 600;
+    color: var(--bv-color-on-accent);
+    cursor: default;
+    background-color: var(--bv-color-primary);
+    background-image: none;
+    border-color: var(--bv-color-primary-active);
+    box-shadow: var(--bv-shadow-pressed-accent);
+    transform: none;
+  }
+
+  /* Forced colors drop the fill, so the current page takes the system's
+     selection colors, and a page you can't go to reads as disabled. */
+  @media (forced-colors: active) {
+    .pagination :where(li > span, .disabled > a, li > a[aria-disabled="true"]) {
+      color: GrayText;
+    }
+
+    .pagination :where(.active > a, .active > span, li > [aria-current="page"]) {
+      color: HighlightText;
+      background-color: Highlight;
+    }
+  }
+}
+
+/* ==========================================================================
+   Progress bars
+   Variants only reassign the --bv-progress-* variables.
+   ========================================================================== */
+
+@layer bevel.components {
+  /* A thin sunk track; the bar's width, set inline, is the value. At
+     least as wide as a small field, so it keeps its size in a table column
+     with nothing else in it. */
+  .progress {
+    --bv-progress-color: var(--bv-progress-default);
+
+    min-inline-size: 5.625rem;
+    height: 0.5rem;
+    margin-block-end: var(--bv-space-5);
+    overflow: hidden;
+    background-color: var(--bv-color-track);
+    border-radius: var(--bv-radius-pill);
+    box-shadow: var(--bv-shadow-track);
+  }
+
+  /* Empty until the page sets a width. The fill is a little lighter at
+     its start. Easing the width would move layout, and a server-rendered
+     page never changes it anyway. */
+  .progress :where(.bar) {
+    width: 0;
+    height: 100%;
+    background-color: var(--bv-progress-color);
+    background-image: linear-gradient(90deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0));
+  }
+
+  /* Diagonal stripes over the fill, 16px apart. */
+  .progress-striped :where(.bar) {
+    background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.25) 25%, transparent 25% 50%, rgba(255, 255, 255, 0.25) 50% 75%, transparent 75%);
+    background-size: 16px 16px;
+  }
+
+  /* Forced colors paint the track and the bar the same Canvas color, so
+     the bar takes the selection color and the track gets an edge. */
+  @media (forced-colors: active) {
+    .progress {
+      border: 1px solid CanvasText;
+    }
+
+    .progress :where(.bar) {
+      background-color: Highlight;
+    }
+  }
+
+  /* bevel's one looping animation, for work under way. Reduced motion
+     stops it, in Utilities. */
+  @keyframes bv-progress-stripes {
+    from { background-position: 0 0; }
+    to { background-position: 16px 0; }
+  }
+
+  .progress.active :where(.bar) {
+    animation: bv-progress-stripes 2s var(--bv-ease) infinite;
+  }
+
+  .progress-success {
+    --bv-progress-color: var(--bv-progress-success);
+  }
+
+  .progress-warning {
+    --bv-progress-color: var(--bv-progress-warning);
+  }
+
+  .progress-danger {
+    --bv-progress-color: var(--bv-progress-danger);
+  }
+
+  /* In a table the row sets the spacing. */
+  .table :where(.progress) {
+    margin-block-end: 0;
+  }
+}
+
+
+/* ==========================================================================
+   Stats
+   ========================================================================== */
+
+@layer bevel.components {
+  /* A big figure with a small label above it, for the numbers a home page
+     opens with: a <dl>, with each dt and dd pair in a div when the list is
+     also a .row. The figure is the h1's size, two rhythm lines tall. */
+  .stats {
+    margin-block-end: var(--bv-space-5);
+  }
+
+  /* A label, as a table's column head is, over the figure. */
+  .stats :where(dt) {
+    font-size: 0.6875rem;
+    font-weight: 700;
+    line-height: var(--bv-line-height);
+    color: var(--bv-color-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  .stats :where(dd) {
+    font-size: 1.75rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    line-height: 2.25rem;
+    letter-spacing: -0.02em;
+    color: var(--bv-color-text);
+  }
+
+  /* A unit or the rest of a fraction, as in a heading's subtitle. */
+  .stats :where(dd small) {
+    font-size: 0.9375rem;
+    font-weight: 400;
+    letter-spacing: normal;
+    color: var(--bv-color-muted);
+  }
+}
+
+
+/* ==========================================================================
+   Wells and empty states
+   ========================================================================== */
+
+@layer bevel.components {
+  /* A flat panel: a warm tint and a hairline. Its last block drops its
+     bottom margin, so the padding alone sets the space inside. */
+  .well {
+    padding: 1.1875rem;
+    margin-block-end: var(--bv-space-5);
+    background-color: var(--bv-color-surface-alt);
+    border: 1px solid var(--bv-color-border);
+    border-radius: var(--bv-radius-lg);
+  }
+
+  .well > :where(:last-child) {
+    margin-block-end: 0;
+  }
+
+  /* In place of a list with nothing in it: what would be here, and how to
+     add the first one. A dashed edge marks a space waiting to be filled.
+     Two rhythm lines above and below, border included. */
+  .well-empty {
+    padding-block: calc(var(--bv-space-7) - 1px);
+    color: var(--bv-color-muted);
+    text-align: center;
+    background-color: transparent;
+    border: 1px dashed var(--bv-color-field-border);
+  }
+
+  .well-empty :where(p) {
+    margin-inline: auto;
+  }
+}
+
+
+/* ==========================================================================
+   Utilities
+   ========================================================================== */
+
+@layer bevel.utilities {
+  .muted {
+    color: var(--bv-color-muted);
+  }
+
+  /* A right-aligned paragraph drops the line-length cap, so its text still
+     reaches the end of the line. */
+  .text-right {
+    max-inline-size: none;
+    text-align: end;
+  }
+
+  /* Wide tables scroll inside their own box instead of the page. */
+  .table-scroll {
+    overflow-x: auto;
+  }
+
+  .table-scroll :where(th, td) {
+    white-space: nowrap;
+  }
+
+  /* Read by screen readers, never shown: a label the page already makes
+     clear, or the words for an icon-only button. */
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  /* A row's own margin sets the space after it, and its gap the space
+     between columns, so a column and the last block in it drop their bottom
+     margins; otherwise a column ending in a table, or a column that is a
+     well, would add a second line. In this layer so it beats component
+     margins. */
+  .row > :where(*),
+  .row > :where(*) > :where(:last-child) {
+    margin-block-end: 0;
+  }
+
+  /* In the last layer so it beats every component transition. */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      transition-duration: 0.01ms;
+      animation-duration: 0.01ms;
+      animation-iteration-count: 1;
+    }
+  }
+}

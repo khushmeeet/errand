@@ -26,6 +26,15 @@ profile.cov
 go.work
 go.work.sum
 
+# The app and its database
+/errand
+*.db
+*.db-shm
+*.db-wal
+
+# Python
+__pycache__/
+
 # env file
 .env
 
